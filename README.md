@@ -1,71 +1,104 @@
-# Movie Recommendation System 🎬✨
+# Movie Recommendation System
 
-This project is a **Content-Based Movie Recommendation System** that suggests movies based on textual similarity of their descriptions using TF-IDF and Cosine Similarity.
+A content-based recommendation engine that understands what makes movies similar — not by ratings or popularity, but by the actual meaning in their descriptions. Built with TF-IDF and Cosine Similarity, wrapped in a clean Streamlit web app.
 
-## 📁 Project Structure
+---
+
+## What It Does
+
+Type in a movie you like. Get back a list of movies that feel like it — same genre DNA, same themes, same vibe. No collaborative filtering, no black-box neural network — just clean NLP on movie metadata that you can actually reason about.
+
+---
+
+## How It Works
+
+The core idea is straightforward:
+
+1. **Vectorize** — Each movie description is converted into a TF-IDF vector. Words that are common across all movies (like "the", "a") get penalized; words that are distinctive to specific movies get amplified.
+
+2. **Compare** — Cosine similarity measures the angle between any two movie vectors. A score of 1 means identical direction (very similar), 0 means completely unrelated.
+
+3. **Recommend** — Given an input movie, we rank all other movies by their cosine similarity score and return the top N.
+
+The TF-IDF vectorizer and similarity matrix are precomputed and saved as `.joblib` files so the app loads instantly without recomputing on every request.
+
+---
+
+## Project Structure
 
 ```
-.
 ├── analysis/
-│   └── lets_recommend.ipynb         # Jupyter Notebook for exploratory data analysis and model building
+│   └── lets_recommend.ipynb     # EDA, feature engineering, model building walkthrough
 ├── data/
-│   └── mymoviedb.csv                # Dataset containing movie information
+│   └── mymoviedb.csv            # Movie dataset with titles, descriptions, and metadata
 ├── model/
-│   ├── Cosine-Similarity.joblib     # Precomputed cosine similarity matrix
-│   └── TF-IDF-Vectorizer.joblib     # Trained TF-IDF vectorizer
-├── web-app/
-│   └── app.py                       # Web application built with Streamlit
+│   ├── TF-IDF-Vectorizer.joblib # Serialized TF-IDF vectorizer
+│   └── Cosine-Similarity.joblib # Precomputed similarity matrix
+└── web-app/
+    └── app.py                   # Streamlit frontend
 ```
 
-## 📌 How It Works
+---
 
-1. **Data Loading**  
-   Load and clean the movie dataset (`mymoviedb.csv`).
+## Getting Started
 
-2. **Feature Extraction**  
-   Use **TF-IDF Vectorization** to extract meaningful features from the movie descriptions or tags.
+**Clone the repo**
+```bash
+git clone https://github.com/mynkchn/netflix-recommendation-system.git
+cd netflix-recommendation-system
+```
 
-3. **Similarity Computation**  
-   Compute **Cosine Similarity** between all movie vectors.
+**Install dependencies**
+```bash
+pip install -r requirements.txt
+```
 
-4. **Recommendation Logic**  
-   Given a movie title, return top similar movies based on cosine similarity.
+**Run the app**
+```bash
+cd web-app
+streamlit run app.py
+```
 
-5. **Web App Interface**  
-   A simple web interface (`app.py`) allows users to input a movie title and get recommendations.
+Open `http://localhost:8501` in your browser — type a movie title and hit recommend.
 
-## 🚀 Getting Started
+---
 
-1. Clone the repo:
-   ```bash
-   git clone https://github.com/your-username/movie-recommender.git
-   cd movie-recommender
-   ```
+## Tech Stack
 
-2. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
+| Layer | Tool |
+|---|---|
+| Language | Python 3.x |
+| NLP / ML | scikit-learn (TF-IDF, Cosine Similarity) |
+| Data handling | pandas, numpy |
+| Visualization | matplotlib, seaborn |
+| Model persistence | joblib |
+| Web interface | Streamlit |
 
-3. Run the app:
-   ```bash
-   cd web-app
-   streamlit run app.py  # or python app.py if using Flask
-   ```
+---
 
-## 📦 Requirements
+## Model Details
 
-- Python 3.x
-- pandas
-- scikit-learn
-- joblib
-- matplotlib
-- seaborn
-- scipy
-- numpy
-- streamlit or flask (depending on your app framework)
+**TF-IDF (Term Frequency–Inverse Document Frequency)**  
+Converts raw movie text into numerical vectors where each dimension represents a word's importance — high if the word is frequent in that movie's description but rare across the whole dataset.
 
-## 🧠 Model Files
+**Cosine Similarity**  
+Measures directional similarity between two vectors, making it robust to differences in description length. Two movies with similar vocabulary will have vectors pointing in similar directions regardless of how long their descriptions are.
 
-- `TF-IDF-Vectorizer.joblib`: Used to convert movie descriptions into numerical form.
-- `Cosine-Similarity.joblib`: Used to find similar movies efficiently.
+Both the fitted vectorizer and the full similarity matrix are serialized and loaded at runtime — keeping inference fast and stateless.
+
+---
+
+## Sample Output
+
+```
+Input:  Inception
+Output: Interstellar, The Matrix, Shutter Island, Tenet, Memento
+```
+
+---
+
+## Author
+
+**Mayank Chouhan**  
+B.Tech CSE | IBM Certified Data Science Professional  
+[LinkedIn](https://linkedin.com/in/mayank-chouhan-b12940288) · [GitHub](https://github.com/mynkchn)
